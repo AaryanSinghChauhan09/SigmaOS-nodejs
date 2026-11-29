@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# sigmaos-nodejs — SigmaOS Node.js runtime helper.
+#
+# Reports the active Node.js runtime, lists available installations,
+# and runs commands under the preferred runtime. Inspired by nvm/fnm
+# but delegates to whatever the system provides.
+#
+# Usage:
+#   sigmaos-nodejs version|info     Show active node/npm versions
+#   sigmaos-nodejs which            Show resolved node binary
+#   sigmaos-nodejs run <cmd...>     Run a command with node on PATH
+#   sigmaos-nodejs list             List candidate runtimes
+set -euo pipefail
+
+usage() { sed -n '2,13p' "$0"; }
+
+candidates="${SIGMAOS_NODE_APPS:-node:nodejs}"
+
+pick_node() {
+    local IFS=':'
+    for app in $candidates; do
+        if command -v "$app" >/dev/null 2>&1; then echo "$app"; return 0; fi
+    done
+    return 1
+}
+
+cmd="${1:-info}"
+case "$cmd" in
+    -h|--help|help) usage; exit 0 ;;
+esac
+
+node="$(pick_node || true)"
+
+case "$cmd" in
+    version|info)
+        if [[ -z "$node" ]]; then
+            echo "[nodejs] no node runtime found" >&2
+            exit 1
+        fi
+        echo "node: $($node --version 2>/dev/null || echo unknown) ($node)"
+        if command -v npm >/dev/null 2>&1; then
+            echo "npm:  $(npm --version 2>/dev/null || echo unknown)"
+        fi
+        ;;
+    which)
+        [[ -n "$node" ]] && command -v "$node" || { echo "[nodejs] no node runtime found" >&2; exit 1; }
+        ;;
+    run)
+        shift
+        [[ $# -gt 0 ]] || { echo "[nodejs] usage: sigmaos-nodejs run <cmd...>" >&2; exit 2; }
+        [[ -n "$node" ]] || { echo "[nodejs] no node runtime found" >&2; exit 1; }
+        exec "$@"
+        ;;
+    list)
+        for c in $(echo "$candidates" | tr ':' ' '); do
+            if command -v "$c" >/dev/null 2>&1; then
+                echo "  $c -> $(command -v "$c") ($($c --version 2>/dev/null | head -1))"
+            else
+                echo "  $c -> not installed"
+            fi
+        done
+        ;;
+    *) echo "[nodejs] unknown command: $cmd" >&2; usage >&2; exit 2 ;;
+esac
