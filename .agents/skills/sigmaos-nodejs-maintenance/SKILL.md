@@ -1,6 +1,6 @@
 ---
 name: sigmaos-nodejs-maintenance
-description: Maintain SigmaOS-nodejs (sigmaos): Node.js runtime helper — version/which/run/list.
+description: "Maintain SigmaOS-nodejs (sigmaos): Node.js runtime helper — version/which/run/list."
 ---
 
 # SigmaOS-nodejs Maintenance & Parity Skill
