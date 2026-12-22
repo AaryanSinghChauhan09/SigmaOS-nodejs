@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  nodejs_helper
+- Provides:  `nodejs_helper`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
