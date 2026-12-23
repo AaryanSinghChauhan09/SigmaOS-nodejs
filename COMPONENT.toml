@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "sigmaos-nodejs"
+name = "SigmaOS-nodejs"
 kind = "cli_tool"
 version = "0.1.0"
 format = "source"
